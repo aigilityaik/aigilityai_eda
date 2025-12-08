@@ -1,0 +1,78 @@
+[
+    {
+        "task_name": "task_1",
+        "task_description": "Distribution of Delivery Times: Analyze the overall distribution of 'delivery_time' to understand typical delivery durations. (Input: 'delivery_time') Add vertical lines at mean and mean + 2 standard deviation – to visually detect unusually high delivery times.",
+        "code": "```python\n\n\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport uuid\nfrom data_loader import read_data_file\n\n# Read the data from the CSV file\ndf = read_data_file(\"amazon_delivery_data.csv\")\n\n# Filter the relevant column\ndelivery_times = df['delivery_time_hours']\n\n# Calculate mean and standard deviation\nmean_time = delivery_times.mean()\nstd_time = delivery_times.std()\n\n# Plot the distribution of delivery times\nplt.figure(figsize=(12, 8))\nplt.hist(delivery_times, bins=30, alpha=0.7, color='skyblue', edgecolor='black')\n\n# Add vertical lines at mean and mean + 2*std\nplt.axvline(mean_time, color='red', linestyle='dashed', linewidth=2, label='Mean')\nplt.axvline(mean_time + 2*std_time, color='green', linestyle='dashed', linewidth=2, label='Mean + 2 Std Dev')\n\n# Enhance plot readability\nplt.xlabel('Delivery Time (hours)', fontsize=14)\nplt.ylabel('Frequency', fontsize=14)\nplt.title('Distribution of Delivery Times', fontsize=16)\nplt.legend(fontsize=12)\nplt.grid(True, linestyle='--', alpha=0.7)\n\n# Autoscale axes\nplt.autoscale()\n\n# Set x-axis rotation to 90 degrees\nplt.xticks(rotation=90)\n\n# Generate a unique UUID for the filename\nunique_id = uuid.uuid4()\n\n# Save the plot with the UUID appended to the filename\nplt.savefig(f\"images/task_1/delivery_time_distribution_{unique_id}.png\", bbox_inches='tight')\n\n# Show the plot\n\n\n# Clear the figure for any subsequent plots\nplt.clf()\n\n\n\n```",
+        "execution_status": "successful",
+        "code_output": " \n",
+        "error_message": "",
+        "images_saved": [
+            "GOAP/data/kanika20/Amazon_Delivery_Data_Analysis/images/task_1/delivery_time_distribution_451c632f-8801-492b-9926-77ef0acdbcec.png"
+        ]
+    },
+    {
+        "task_name": "task_3",
+        "task_description": "Agent Rating Impact: Compare average delivery_time_hours across agent_rating groups to see if higher-rated agents deliver faster. [agent_rating, delivery_time_hours]",
+        "code": "```python\n\n\n\nfrom data_loader import read_data_file\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport os\nimport uuid  # Import uuid for generating unique identifiers\n\n# Read the data file\ndf = read_data_file(\"amazon_delivery_data.csv\")\n\n# Filter the dataframe to include only the relevant columns\ndf_filtered = df[['agent_rating', 'delivery_time_hours', 'order_date']].copy()\n\n# Ensure correct data types\ndf_filtered['agent_rating'] = df_filtered['agent_rating'].astype('float64')\ndf_filtered['delivery_time_hours'] = df_filtered['delivery_time_hours'].astype('float64')\ndf_filtered['order_date'] = pd.to_datetime(df_filtered['order_date'], format='%m/%d/%Y')\n\n# Set index with the correct datatype\ndf_filtered.set_index(pd.to_datetime(df_filtered['order_date'], format='%m/%d/%Y'), inplace=True)\n# Drop the original 'order_date' column if no longer needed\ndf_filtered.drop(columns=['order_date'], inplace=True)\n\n# Calculate weekly average agent ratings\nweekly_avg_rating = df_filtered['agent_rating'].resample('W').mean()\n\n# Plot 1: Weekly Average Agent Rating Over Time\nplt.figure(figsize=(12, 6))\nweekly_avg_rating.plot()\nplt.title('Weekly Average Agent Rating Over Time', fontsize=16, fontweight='bold')\nplt.xlabel('Week', fontsize=14)\nplt.ylabel('Average Agent Rating', fontsize=14)\nplt.grid(True)\nplt.xticks(rotation=90)\nplt.tight_layout()\n# Save the plot with a unique filename\nunique_id = uuid.uuid4()\nsave_path_1 = f\"images/task_3/weekly_avg_agent_rating_{unique_id}.png\"\nos.makedirs(\"images/task_3\", exist_ok=True)\nplt.savefig(save_path_1, bbox_inches='tight')\n\n\n# Plot 2: Boxplot of Delivery Time by Agent Rating\nplt.figure(figsize=(12, 6))\nimport seaborn as sns\nsns.boxplot(x='agent_rating', y='delivery_time_hours', data=df_filtered)\nplt.title('Delivery Time Distribution by Agent Rating', fontsize=16, fontweight='bold')\nplt.xlabel('Agent Rating', fontsize=14)\nplt.ylabel('Delivery Time (hours)', fontsize=14)\nplt.grid(True)\nplt.xticks(rotation=90)\nplt.tight_layout()\n# Save the plot with a unique filename\nunique_id = uuid.uuid4()\nsave_path_2 = f\"images/task_3/delivery_time_by_agent_rating_{unique_id}.png\"\nplt.savefig(save_path_2, bbox_inches='tight')\n\n\n\n\n```",
+        "execution_status": "successful",
+        "code_output": " \n",
+        "error_message": "",
+        "images_saved": [
+            "GOAP/data/kanika20/Amazon_Delivery_Data_Analysis/images/task_3/delivery_time_by_agent_rating_5c615312-5492-4484-8d83-c35afacc9cff.png",
+            "GOAP/data/kanika20/Amazon_Delivery_Data_Analysis/images/task_3/weekly_avg_agent_rating_65104d4d-1909-4d92-9e11-ecc656f64a3e.png"
+        ]
+    },
+    {
+        "task_name": "task_4",
+        "task_description": "Weather Effect on Delivery: Compare mean delivery_time_hours by weather condition to identify weather-related delays. [weather, delivery_time_hours]",
+        "code": "```python\n\n\n\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nimport uuid\nfrom data_loader import read_data_file\n\n# Read the data file\ndf = read_data_file(\"amazon_delivery_data.csv\")\n\n# Filter the relevant columns\ndf_filtered = df[['weather', 'delivery_time_hours']].copy()\n\n# Ensure 'weather' is of type str\ndf_filtered['weather'] = df_filtered['weather'].astype(str)\n\n# Calculate the mean delivery time for each weather condition\nmean_delivery_time_by_weather = df_filtered.groupby('weather')['delivery_time_hours'].mean()\n\n# Plot a boxplot to visualize delivery time variation across weather conditions\nplt.figure(figsize=(12, 8))\nsns.boxplot(x='weather', y='delivery_time_hours', data=df_filtered)\nplt.title('Delivery Time Distribution by Weather Condition', fontsize=16, fontweight='bold')\nplt.xlabel('Weather Condition', fontsize=14)\nplt.ylabel('Delivery Time (hours)', fontsize=14)\nplt.xticks(rotation=90, fontsize=12)\nplt.yticks(fontsize=12)\nplt.grid(True, which='both', linestyle='--', linewidth=0.5, alpha=0.7)\nplt.tight_layout()\n\n# Generate a unique UUID for the filename\nunique_id = uuid.uuid4()\n\n# Save the plot with the UUID appended to the filename\nplt.savefig(f\"images/task_4/delivery_time_by_weather_{unique_id}.png\", bbox_inches='tight')\n\n\n# Identify the most reliable weather condition (with the lowest median delivery time)\nmedian_delivery_time_by_weather = df_filtered.groupby('weather')['delivery_time_hours'].median()\nmost_reliable_weather = median_delivery_time_by_weather.idxmin()\n\nprint(\"Mean delivery time by weather:\\n\", mean_delivery_time_by_weather)\nprint(f\"\\nThe most reliable weather condition (lowest median delivery time): {most_reliable_weather}\")\n\n# Clear the figure after saving\nplt.clf()\n\n\n\n```",
+        "execution_status": "successful",
+        "code_output": " \nMean delivery time by weather:\n weather\nCloudy        138.306857\nFog           136.592737\nSandstorms    123.209865\nStormy        123.223459\nSunny         103.648932\nWindy         123.649563\nName: delivery_time_hours, dtype: float64\n\nThe most reliable weather condition (lowest median delivery time): Sunny\n",
+        "error_message": "",
+        "images_saved": [
+            "GOAP/data/kanika20/Amazon_Delivery_Data_Analysis/images/task_4/delivery_time_by_weather_dfdecce4-5476-47ac-a7fa-687896ac72d3.png"
+        ]
+    },
+    {
+        "task_name": "task_5",
+        "task_description": "Traffic Delay Analysis: Analyze delivery_time_hours across different traffic levels to quantify traffic impact. [traffic, delivery_time_hours]",
+        "code": "```python\n\n\n\nimport pandas as pd\nimport seaborn as sns\nimport matplotlib.pyplot as plt\nimport uuid\nfrom data_loader import read_data_file\n\n# Read the data file\ndf = read_data_file(\"amazon_delivery_data.csv\")\n\n# Select relevant columns\ndf_filtered = df[['traffic', 'order_time', 'delivery_time_hours']].copy()\n\n# Ensure correct data types\ndf_filtered['traffic'] = df_filtered['traffic'].astype('str')\ndf_filtered['order_time'] = pd.to_datetime(df_filtered['order_time'], format='%m/%d/%Y %H:%M')\ndf_filtered['delivery_time_hours'] = df_filtered['delivery_time_hours'].astype('float64')\n\n# Extract hour of day from order_time for analysis\ndf_filtered['hour_of_day'] = df_filtered['order_time'].dt.hour\n\n# Create a pivot table for heatmap: average delivery_time_hours by traffic and hour_of_day\npivot_table = df_filtered.pivot_table(\n    index='traffic',\n    columns='hour_of_day',\n    values='delivery_time_hours',\n    aggfunc='mean'\n)\n\n# Plot heatmap with enhanced readability\nplt.figure(figsize=(14, 8))\nsns.heatmap(pivot_table, annot=True, fmt=\".2f\", cmap='YlOrRd', cbar=True, linewidths=0.5, linecolor='gray')\nplt.title('Average Delivery Time Hours by Traffic Level and Hour of Day', fontsize=16, fontweight='bold')\nplt.xlabel('Hour of Day', fontsize=14)\nplt.ylabel('Traffic Level', fontsize=14)\nplt.xticks(rotation=90)\nplt.yticks(rotation=0)\nplt.grid(True, which='both', linestyle='--', linewidth=0.5, color='gray', alpha=0.7)\nplt.tight_layout()\nplt.grid(True)\n\n# Generate a unique UUID for the filename\nunique_id = uuid.uuid4()\n\n# Save the plot with the UUID appended to the filename\nplt.savefig(f\"images/task_5/traffic_delay_heatmap_{unique_id}.png\", bbox_inches='tight')\n\n\n# Clear figure for next plot if any\nplt.clf()\n\n\n\n```",
+        "execution_status": "successful",
+        "code_output": " \n",
+        "error_message": "",
+        "images_saved": [
+            "GOAP/data/kanika20/Amazon_Delivery_Data_Analysis/images/task_5/traffic_delay_heatmap_d97c359f-e441-4141-942e-d02b00649a2c.png"
+        ]
+    },
+    {
+        "task_name": "task_16",
+        "task_description": "Weather and Traffic Interaction: Compare delivery_time_hours for each weather-traffic combination to uncover compounding effects. [weather, traffic, delivery_time_hours]",
+        "code": "```python\n\n\n\nfrom data_loader import read_data_file\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nimport uuid  # Import uuid module for generating unique identifiers\n\n# Read the data from the CSV file\ndf = read_data_file(\"amazon_delivery_data.csv\")\n\n# Select relevant columns\ndf_subset = df[['weather', 'traffic', 'delivery_time_hours']].copy()\n\n# Convert 'weather' and 'traffic' columns to string type\ndf_subset['weather'] = df_subset['weather'].astype(str)\ndf_subset['traffic'] = df_subset['traffic'].astype(str)\n\n# Group by weather and traffic, then compute mean delivery_time_hours for each combination\ngrouped = df_subset.groupby(['weather', 'traffic'], as_index=False)['delivery_time_hours'].mean()\n\n# Pivot the data for visualization\npivot_table = grouped.pivot(index='weather', columns='traffic', values='delivery_time_hours')\n\n# Update index datatype to string\npivot_table.index = pivot_table.index.astype(str)\n\n# Plot heatmap to visualize the interaction effects\nplt.figure(figsize=(12, 8))\nsns.heatmap(pivot_table, annot=True, fmt=\".2f\", cmap='YlOrRd', cbar=True)\nplt.title('Average Delivery Time Hours by Weather and Traffic', fontsize=16, fontweight='bold')\nplt.ylabel('Weather', fontsize=14)\nplt.xlabel('Traffic', fontsize=14)\nplt.xticks(rotation=90)\nplt.yticks(rotation=0)\nplt.grid(True, which='both', linestyle='--', linewidth=0.5)\nplt.tight_layout()\n\n# Generate a unique UUID for the filename\nunique_id = uuid.uuid4()\n\n# Save the figure with the UUID appended to the filename\nplt.savefig(f\"images/task_16/delivery_time_heatmap_{unique_id}.png\", bbox_inches='tight')\nplt.clf()\n\n\n\n```",
+        "execution_status": "successful",
+        "code_output": " \n",
+        "error_message": "",
+        "images_saved": [
+            "GOAP/data/kanika20/Amazon_Delivery_Data_Analysis/images/task_16/delivery_time_heatmap_b4eb2eee-8d9c-4036-b3cc-2be50f05b618.png"
+        ]
+    },
+    {
+        "task_name": "task_19",
+        "task_description": "Agent Rating Distribution: Plot histogram of agent_rating to evaluate agent performance spread. [agent_rating]",
+        "code": "```python\n\n\n\nimport matplotlib.pyplot as plt\nimport uuid\nfrom data_loader import read_data_file\n\n# Read the data file\ndf = read_data_file(\"amazon_delivery_data.csv\")\n\n# Filter the dataframe to include only the 'agent_rating' column\nagent_ratings = df[['agent_rating']]\n\n# Plot histogram of agent_rating with enhanced readability\nplt.figure(figsize=(10, 6))\nplt.hist(agent_ratings['agent_rating'], bins=20, color='skyblue', edgecolor='black')\nplt.title('Agent Rating Distribution', fontsize=16, fontweight='bold')\nplt.xlabel('Agent Rating', fontsize=14)\nplt.ylabel('Frequency', fontsize=14)\nplt.grid(axis='both', linestyle='--', alpha=0.7)\nplt.xticks(rotation=90)\nplt.tight_layout()\nplt.autoscale()\n\n# Generate a unique UUID for the filename\nunique_id = uuid.uuid4()\n\n# Save the plot with the UUID appended to the filename\nplt.savefig(f\"images/task_19/agent_rating_distribution_{unique_id}.png\", bbox_inches='tight')\n\nplt.clf()\n\n\n\n```",
+        "execution_status": "successful",
+        "code_output": " \n",
+        "error_message": "",
+        "images_saved": [
+            "GOAP/data/kanika20/Amazon_Delivery_Data_Analysis/images/task_19/agent_rating_distribution_6c8afc75-c956-4230-8f69-37ff4173a3e8.png"
+        ]
+    },
+    {
+        "task_name": "task_20",
+        "task_description": "Agent Rating vs. Delivery Time: Analyze correlation between agent_rating and delivery_time_hours to determine if higher-rated agents deliver faster. [agent_rating, delivery_time_hours]",
+        "code": "```python\n\nimport pandas as pd\nfrom data_loader import read_data_file\n\n# Read the data file\ndf = read_data_file(\"amazon_delivery_data.csv\")\n\n# Select relevant columns\ndf_filtered = df[['agent_rating', 'delivery_time_hours']]\n\n# Ensure correct data types\ndf_filtered = df_filtered.astype({'agent_rating': 'float64', 'delivery_time_hours': 'float64'})\n\n# Calculate the correlation between agent_rating and delivery_time_hours\ncorrelation = df_filtered['agent_rating'].corr(df_filtered['delivery_time_hours'])\n\nprint(f\"Correlation between agent_rating and delivery_time_hours: {correlation}\")\n\n```",
+        "execution_status": "successful",
+        "code_output": " \nCorrelation between agent_rating and delivery_time_hours: -0.3077247495052405\n",
+        "error_message": "",
+        "images_saved": []
+    }
+]

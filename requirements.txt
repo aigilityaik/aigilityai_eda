@@ -1,0 +1,9 @@
+Flask
+pandas
+matplotlib
+scikit-learn
+seaborn
+requests
+pdfkit
+geopy==2.4.1
+
